@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -17,7 +17,7 @@
       flex-direction: column;
     }
 
-    /* ── Header ── */
+    /* Header */
     header {
       background: rgba(15,23,42,0.95);
       border-bottom: 1px solid #1e293b;
@@ -45,7 +45,7 @@
     .step-label.active { color: #facc15; font-weight: 600; }
     .step-arrow { color: #1e293b; font-size: 12px; }
 
-    /* ── Layout ── */
+    /* Layout */
     main {
       flex: 1;
       display: flex;
@@ -54,7 +54,7 @@
       align-items: flex-start;
     }
 
-    /* ── Upload screen ── */
+    /* Upload screen */
     #upload-screen {
       flex: 1;
       display: flex;
@@ -93,7 +93,40 @@
     .drop-text { font-size: 14px; color: #cbd5e1; font-weight: 500; }
     .drop-sub  { font-size: 12px; color: #475569; }
 
-    /* ── Canvas area ── */
+    /* Focal-length caveat panel */
+    .caveat-panel {
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid rgba(245,158,11,0.4);
+      background: rgba(245,158,11,0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+    .caveat-title {
+      font-weight: 700;
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .caveat-panel ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: rgba(253,230,138,0.9);
+      line-height: 1.5;
+    }
+    .caveat-ref {
+      font-size: 11px;
+      color: rgba(251,191,36,0.6);
+      margin-top: 8px;
+    }
+
+    /* Canvas area */
     #canvas-screen { display: none; flex: 1; flex-direction: column; gap: 12px; min-width: 0; }
     #canvas-screen.visible { display: flex; }
 
@@ -153,7 +186,7 @@
     canvas { display: block; width: 100%; }
     .canvas-legend { font-size: 11px; color: #475569; text-align: center; margin-top: 4px; }
 
-    /* ── Results panel ── */
+    /* Results panel */
     #results-panel {
       width: 340px;
       flex-shrink: 0;
@@ -215,7 +248,7 @@
     .action-row { display: flex; gap: 8px; }
     .action-row button { flex: 1; padding: 10px; font-size: 13px; border-radius: 10px; }
 
-    /* ── Responsive ── */
+    /* Responsive */
     @media (max-width: 900px) {
       main { flex-direction: column; }
       #results-panel { width: 100%; }
@@ -225,23 +258,23 @@
 <body>
 
 <header>
-  <h1>🏔 VIA</h1>
+  <h1>&#127956; VIA</h1>
   <div class="steps">
     <div class="step">
       <div class="step-num active" id="s1">1</div>
       <span class="step-label active" id="sl1">Upload</span>
     </div>
-    <span class="step-arrow">›</span>
+    <span class="step-arrow">&#8250;</span>
     <div class="step">
       <div class="step-num" id="s2">2</div>
       <span class="step-label" id="sl2">Landform</span>
     </div>
-    <span class="step-arrow">›</span>
+    <span class="step-arrow">&#8250;</span>
     <div class="step">
       <div class="step-num" id="s3">3</div>
       <span class="step-label" id="sl3">Modified</span>
     </div>
-    <span class="step-arrow">›</span>
+    <span class="step-arrow">&#8250;</span>
     <div class="step">
       <div class="step-num" id="s4">4</div>
       <span class="step-label" id="sl4">Results</span>
@@ -251,35 +284,51 @@
 
 <main>
 
-  <!-- ── Upload Screen ── -->
+  <!-- Upload Screen -->
   <div id="upload-screen">
     <div class="upload-title">Visual Impact Assessment</div>
     <p class="upload-sub">Upload a landscape photograph. Trace the landform boundary, then mark modified areas to calculate the percentage of vegetation clearing.</p>
+
     <label class="drop-zone" id="drop-zone">
       <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" />
-      <div class="drop-icon">🖼</div>
-      <div class="drop-text">Drag & drop a photo here</div>
-      <div class="drop-sub">or click to browse — JPG, PNG, WebP</div>
+      <div class="drop-icon">&#128444;</div>
+      <div class="drop-text">Drag &amp; drop a photo here</div>
+      <div class="drop-sub">or click to browse &#8212; JPG, PNG, WebP</div>
     </label>
+
+    <div class="caveat-panel">
+      <div class="caveat-title">
+        &#9888; Photo Focal Length &#8212; Important Caveat
+      </div>
+      <ul>
+        <li>The BC <em>Visual Impact Assessment Handbook</em> requires photos taken at a <strong>50 mm equivalent focal length</strong> (normal lens) to replicate the human field of view and produce accurate modification-percentage measurements.</li>
+        <li><strong>Wide-angle lenses (&lt; 35 mm equivalent)</strong> expand apparent distances, making vegetation disturbance appear smaller and understating the VIA result.</li>
+        <li><strong>Telephoto lenses (&gt; 85 mm equivalent)</strong> compress depth, enlarging the apparent scale of disturbance and overstating the VIA result.</li>
+        <li>Smartphone photos are typically captured at a 24&#8211;28 mm equivalent and <strong>will introduce distortion</strong> &#8212; use with caution or correct for lens distortion before uploading.</li>
+        <li>If the focal length of the source photo is unknown or non-standard, annotate your report accordingly and treat the percentage as an approximation only.</li>
+      </ul>
+      <div class="caveat-ref">Reference: BC Visual Impact Assessment Handbook (2001), Section 5 &#8212; Photography Standards.</div>
+    </div>
   </div>
 
-  <!-- ── Canvas Screen ── -->
+  <!-- Canvas Screen -->
   <div id="canvas-screen">
 
     <div class="toolbar">
       <div class="toolbar-row">
         <div class="mode-pills">
-          <span class="mode-pill landform" id="pill-landform">① Landform</span>
-          <span class="mode-pill inactive" id="pill-modified">② Modified Areas</span>
+          <span class="mode-pill landform" id="pill-landform">&#9312; Landform</span>
+          <span class="mode-pill inactive" id="pill-modified">&#9313; Modified Areas</span>
         </div>
-        <div class="instruction" id="instruction">Hold and drag to trace the <strong>landform boundary</strong> (yellow).</div>
+        <div class="instruction" id="instruction">Click to place vertices along the <strong>landform boundary</strong> (yellow).</div>
       </div>
       <div class="toolbar-row">
         <div class="btn-row">
-          <button class="btn-ghost" id="btn-start-over">↩ Start Over</button>
-          <button class="btn-ghost" id="btn-undo" disabled>Undo Last</button>
+          <button class="btn-ghost" id="btn-start-over">&#8617; Start Over</button>
+          <button class="btn-ghost" id="btn-undo-vertex" disabled>Undo Vertex</button>
+          <button class="btn-ghost" id="btn-undo" disabled>Undo Polygon</button>
           <button class="btn-ghost" id="btn-clear-mod" disabled>Clear Modified</button>
-          <button class="btn-yellow" id="btn-lock" disabled>Lock Boundary →</button>
+          <button class="btn-yellow" id="btn-lock" disabled>Lock Boundary &#8594;</button>
           <button class="btn-red" id="btn-calc" disabled>Calculate %</button>
         </div>
       </div>
@@ -288,17 +337,17 @@
     <div class="canvas-wrap">
       <canvas id="canvas"></canvas>
     </div>
-    <div class="canvas-legend">Yellow dashed = landform boundary &nbsp;·&nbsp; Red fill = modified / cleared areas</div>
+    <div class="canvas-legend">Click to place vertices &nbsp;&#183;&nbsp; Double-click or click the first vertex to close &nbsp;&#183;&nbsp; Yellow = landform &nbsp;&#183;&nbsp; Red = modified areas</div>
   </div>
 
-  <!-- ── Results Panel ── -->
+  <!-- Results Panel -->
   <div id="results-panel">
     <div class="result-header">
       <div>
         <div class="result-title">Assessment Results</div>
-        <div class="result-severity" id="severity-label">—</div>
+        <div class="result-severity" id="severity-label">&#8212;</div>
       </div>
-      <div class="result-pct" id="result-pct">—</div>
+      <div class="result-pct" id="result-pct">&#8212;</div>
     </div>
 
     <div class="progress-bar-bg">
@@ -308,12 +357,12 @@
     <div class="metrics-grid">
       <div class="metric-card">
         <div class="metric-label">Modified Area</div>
-        <div class="metric-value" id="m-pct">—</div>
+        <div class="metric-value" id="m-pct">&#8212;</div>
         <div class="metric-sub">of landform</div>
       </div>
       <div class="metric-card">
         <div class="metric-label">Polygons Traced</div>
-        <div class="metric-value" id="m-count">—</div>
+        <div class="metric-value" id="m-count">&#8212;</div>
         <div class="metric-sub">modified areas</div>
       </div>
     </div>
@@ -322,15 +371,15 @@
       <div class="breakdown-title">Area Breakdown</div>
       <div class="breakdown-row">
         <span>Landform boundary</span>
-        <span class="mono" id="b-landform">—</span>
+        <span class="mono" id="b-landform">&#8212;</span>
       </div>
       <div class="breakdown-row modified-row">
         <span>Modified / cleared</span>
-        <span class="mono" id="b-modified">—</span>
+        <span class="mono" id="b-modified">&#8212;</span>
       </div>
       <div class="breakdown-row total">
         <span>Modification ratio</span>
-        <span id="b-ratio">—</span>
+        <span id="b-ratio">&#8212;</span>
       </div>
     </div>
 
@@ -343,23 +392,28 @@
 </main>
 
 <script>
-// ════════════════════════════════════════════════════════
+// ================================================================
+//  Constants
+// ================================================================
+const CLOSE_RADIUS = 12; // screen px — clicking within this of the first vertex closes the polygon
+
+// ================================================================
 //  State
-// ════════════════════════════════════════════════════════
+// ================================================================
 const state = {
-  mode: 'landform',        // 'landform' | 'modified'
-  isDrawing: false,
-  landform: [],            // Point[]
-  modified: [],            // Point[][]
-  current: [],             // actively-being-drawn polygon
+  mode: 'landform',   // 'landform' | 'modified'
+  landform: [],       // Point[]
+  modified: [],       // Point[][]
+  current: [],        // vertices of the polygon currently being placed
+  mousePos: null,     // for rubber-band preview line
   imageEl: null,
   fileName: '',
   result: null,
 };
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  DOM refs
-// ════════════════════════════════════════════════════════
+// ================================================================
 const canvas        = document.getElementById('canvas');
 const ctx           = canvas.getContext('2d');
 const uploadScreen  = document.getElementById('upload-screen');
@@ -371,6 +425,7 @@ const fileInput     = document.getElementById('file-input');
 const btnLock       = document.getElementById('btn-lock');
 const btnCalc       = document.getElementById('btn-calc');
 const btnUndo       = document.getElementById('btn-undo');
+const btnUndoVertex = document.getElementById('btn-undo-vertex');
 const btnClearMod   = document.getElementById('btn-clear-mod');
 const btnStartOver  = document.getElementById('btn-start-over');
 const btnPdf        = document.getElementById('btn-pdf');
@@ -380,9 +435,9 @@ const pillLandform  = document.getElementById('pill-landform');
 const pillModified  = document.getElementById('pill-modified');
 const instruction   = document.getElementById('instruction');
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Upload
-// ════════════════════════════════════════════════════════
+// ================================================================
 fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
 
 dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
@@ -417,42 +472,9 @@ function loadFile(file) {
   reader.readAsDataURL(file);
 }
 
-// ════════════════════════════════════════════════════════
-//  Drawing
-// ════════════════════════════════════════════════════════
-canvas.addEventListener('mousedown', e => {
-  e.preventDefault();
-  state.isDrawing = true;
-  const pt = getPoint(e);
-  state.current = [pt];
-});
-
-canvas.addEventListener('mousemove', e => {
-  if (!state.isDrawing) return;
-  e.preventDefault();
-  state.current.push(getPoint(e));
-  drawScene();
-});
-
-canvas.addEventListener('mouseup', finishDraw);
-canvas.addEventListener('mouseleave', finishDraw);
-
-// Touch support
-canvas.addEventListener('touchstart', e => {
-  e.preventDefault();
-  state.isDrawing = true;
-  state.current = [getPoint(e.touches[0])];
-}, { passive: false });
-
-canvas.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (!state.isDrawing) return;
-  state.current.push(getPoint(e.touches[0]));
-  drawScene();
-}, { passive: false });
-
-canvas.addEventListener('touchend', finishDraw);
-
+// ================================================================
+//  Point-and-click vertex drawing
+// ================================================================
 function getPoint(e) {
   const rect = canvas.getBoundingClientRect();
   const scaleX = canvas.width  / rect.width;
@@ -465,36 +487,112 @@ function getPoint(e) {
   };
 }
 
-function finishDraw() {
-  if (!state.isDrawing) return;
-  state.isDrawing = false;
+canvas.addEventListener('click', e => {
+  if (!state.imageEl) return;
+  e.preventDefault();
+  const pt = getPoint(e);
+  const screenScale = canvas.width / canvas.getBoundingClientRect().width;
 
+  // If >= 3 vertices placed and click is near the first vertex, close the polygon
+  if (state.current.length >= 3) {
+    const first = state.current[0];
+    if (Math.hypot(pt.x - first.x, pt.y - first.y) <= CLOSE_RADIUS * screenScale) {
+      commitPolygon();
+      return;
+    }
+  }
+
+  state.current.push(pt);
+  drawScene();
+  updateButtons();
+  updateInstruction();
+});
+
+canvas.addEventListener('dblclick', e => {
+  if (!state.imageEl) return;
+  e.preventDefault();
+  // The second click of the dblclick already added a vertex via the click handler — remove it
+  if (state.current.length > 1) state.current.pop();
+  commitPolygon();
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!state.imageEl || state.current.length === 0) return;
+  state.mousePos = getPoint(e);
+  drawScene();
+});
+
+canvas.addEventListener('mouseleave', () => {
+  state.mousePos = null;
+  if (state.current.length > 0) drawScene();
+});
+
+// Touch: tap to add vertex, double-tap to close
+let lastTap = 0;
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (!state.imageEl) return;
+  const now = Date.now();
+  const pt = getPoint(e.touches[0]);
+  const screenScale = canvas.width / canvas.getBoundingClientRect().width;
+
+  if (now - lastTap < 300 && state.current.length > 1) {
+    // Double-tap: close polygon
+    state.current.pop();
+    commitPolygon();
+    lastTap = 0;
+    return;
+  }
+  lastTap = now;
+
+  if (state.current.length >= 3) {
+    const first = state.current[0];
+    if (Math.hypot(pt.x - first.x, pt.y - first.y) <= CLOSE_RADIUS * screenScale) {
+      commitPolygon();
+      return;
+    }
+  }
+
+  state.current.push(pt);
+  drawScene();
+  updateButtons();
+  updateInstruction();
+}, { passive: false });
+
+function commitPolygon() {
   const pts = state.current;
-  if (pts.length < 8) { state.current = []; drawScene(); return; }
+  if (pts.length < 3) {
+    state.current = [];
+    state.mousePos = null;
+    drawScene();
+    updateButtons();
+    updateInstruction();
+    return;
+  }
 
   if (state.mode === 'landform') {
     state.landform = [...pts];
-    state.current = [];
-    updateButtons();
-    updateInstruction();
   } else {
     state.modified.push([...pts]);
-    state.current = [];
-    updateButtons();
-    updateInstruction();
   }
+  state.current = [];
+  state.mousePos = null;
   drawScene();
+  updateButtons();
+  updateInstruction();
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Render
-// ════════════════════════════════════════════════════════
+// ================================================================
 function drawScene() {
   if (!state.imageEl) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(state.imageEl, 0, 0, canvas.width, canvas.height);
 
-  // Completed modified polygons (red fill)
+  const screenScale = canvas.width / canvas.getBoundingClientRect().width;
+
+  // Completed modified polygons (red fill + vertex dots)
   state.modified.forEach(poly => {
     if (poly.length < 3) return;
     ctx.beginPath();
@@ -506,26 +604,13 @@ function drawScene() {
     ctx.lineWidth = 1.5;
     ctx.setLineDash([]);
     ctx.stroke();
+    poly.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444'; ctx.fill();
+    });
   });
 
-  // Active stroke
-  if (state.current.length > 1) {
-    ctx.beginPath();
-    state.current.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
-    if (state.current.length > 2) {
-      ctx.closePath();
-      ctx.fillStyle = state.mode === 'landform'
-        ? 'rgba(250,204,21,0.12)' : 'rgba(220,38,38,0.18)';
-      ctx.fill();
-    }
-    ctx.strokeStyle = state.mode === 'landform' ? '#facc15' : '#ef4444';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 3]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  // Landform boundary on top
+  // Landform boundary on top (+ vertex dots)
   if (state.landform.length > 2) {
     ctx.beginPath();
     state.landform.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
@@ -535,14 +620,70 @@ function drawScene() {
     ctx.setLineDash([8, 4]);
     ctx.stroke();
     ctx.setLineDash([]);
+    state.landform.forEach(p => {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#facc15'; ctx.fill();
+    });
+  }
+
+  // Active polygon being placed
+  if (state.current.length > 0) {
+    const color = state.mode === 'landform' ? '#facc15' : '#ef4444';
+
+    // Fill preview once >= 3 vertices
+    if (state.current.length >= 3) {
+      ctx.beginPath();
+      state.current.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.closePath();
+      ctx.fillStyle = state.mode === 'landform' ? 'rgba(250,204,21,0.12)' : 'rgba(220,38,38,0.18)';
+      ctx.fill();
+    }
+
+    // Edges between placed vertices
+    ctx.beginPath();
+    state.current.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rubber-band preview line from last vertex to mouse cursor
+    if (state.mousePos) {
+      const last = state.current[state.current.length - 1];
+      ctx.beginPath();
+      ctx.moveTo(last.x, last.y);
+      ctx.lineTo(state.mousePos.x, state.mousePos.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.55;
+      ctx.setLineDash([4, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    // Vertex dots — first vertex turns white when mouse is near (snap indicator)
+    state.current.forEach((p, i) => {
+      const isFirst = i === 0;
+      const nearClose = isFirst && state.mousePos && state.current.length >= 3 &&
+        Math.hypot(state.mousePos.x - p.x, state.mousePos.y - p.y) <= CLOSE_RADIUS * screenScale;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isFirst ? 6 : 4, 0, Math.PI * 2);
+      ctx.fillStyle = nearClose ? '#ffffff' : color;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
   }
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Buttons
-// ════════════════════════════════════════════════════════
+// ================================================================
 btnLock.addEventListener('click', () => {
-  if (state.landform.length < 8) return;
+  if (state.landform.length < 3) return;
   state.mode = 'modified';
   pillLandform.className = 'mode-pill inactive';
   pillModified.className = 'mode-pill modified';
@@ -552,6 +693,14 @@ btnLock.addEventListener('click', () => {
 });
 
 btnCalc.addEventListener('click', calculate);
+
+btnUndoVertex.addEventListener('click', () => {
+  if (state.current.length === 0) return;
+  state.current.pop();
+  drawScene();
+  updateButtons();
+  updateInstruction();
+});
 
 btnUndo.addEventListener('click', () => {
   state.modified.pop();
@@ -569,39 +718,45 @@ btnClearMod.addEventListener('click', () => {
 
 btnStartOver.addEventListener('click', fullReset);
 btnNew.addEventListener('click', fullReset);
-
 btnPdf.addEventListener('click', exportPDF);
 
 function updateButtons() {
-  const hasLandform = state.landform.length >= 8;
-  const hasModified = state.modified.length > 0;
+  const hasLandform    = state.landform.length >= 3;
+  const hasModified    = state.modified.length > 0;
   const inModifiedMode = state.mode === 'modified';
+  const isPlacing      = state.current.length > 0;
 
-  btnLock.disabled     = !hasLandform || inModifiedMode;
-  btnCalc.disabled     = !hasModified || !inModifiedMode;
-  btnUndo.disabled     = !hasModified;
-  btnClearMod.disabled = !hasModified;
+  btnLock.disabled        = !hasLandform || inModifiedMode || isPlacing;
+  btnCalc.disabled        = !hasModified || !inModifiedMode || isPlacing;
+  btnUndo.disabled        = !hasModified || isPlacing;
+  btnClearMod.disabled    = !hasModified;
+  btnUndoVertex.disabled  = !isPlacing;
 }
 
 function updateInstruction() {
-  const inMod = state.mode === 'modified';
-  const hasLandform = state.landform.length >= 8;
-  const count = state.modified.length;
+  const inMod      = state.mode === 'modified';
+  const hasLandform = state.landform.length >= 3;
+  const isPlacing  = state.current.length > 0;
+  const count      = state.modified.length;
 
   if (!inMod) {
     instruction.innerHTML = hasLandform
-      ? 'Landform traced ✓ Click <strong>Lock Boundary →</strong> to start marking modified areas.'
-      : 'Hold and drag to trace the <strong>landform boundary</strong> (yellow).';
+      ? 'Landform placed &#10003; Click <strong>Lock Boundary &#8594;</strong> to start marking modified areas.'
+      : isPlacing
+      ? 'Click to add vertices. <strong>Double-click</strong> or click the <strong>first vertex</strong> (white dot) to close.'
+      : 'Click to place vertices along the <strong>landform boundary</strong> (yellow).';
   } else {
-    instruction.innerHTML = count === 0
-      ? 'Hold and drag to trace <strong>modified / cleared areas</strong> (red). Draw as many as needed.'
-      : `<strong>${count} area${count > 1 ? 's' : ''}</strong> traced. Draw more or click <strong>Calculate %</strong>.`;
+    instruction.innerHTML = isPlacing
+      ? 'Click to add vertices. <strong>Double-click</strong> or click the <strong>first vertex</strong> (white dot) to close.'
+      : count === 0
+      ? 'Click to place vertices of <strong>modified / cleared areas</strong> (red). Draw as many polygons as needed.'
+      : '<strong>' + count + ' area' + (count > 1 ? 's' : '') + '</strong> placed. Draw more or click <strong>Calculate %</strong>.';
   }
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Shoelace area
-// ════════════════════════════════════════════════════════
+// ================================================================
 function polygonArea(pts) {
   if (pts.length < 3) return 0;
   let a = 0;
@@ -612,9 +767,9 @@ function polygonArea(pts) {
   return Math.abs(a / 2);
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Calculate
-// ════════════════════════════════════════════════════════
+// ================================================================
 function calculate() {
   const landformArea = polygonArea(state.landform);
   if (landformArea === 0) return;
@@ -625,8 +780,8 @@ function calculate() {
 
   state.result = { landformArea, totalModified, pct, count: state.modified.length };
 
-  const sev = pct < 15 ? 'Low' : pct < 40 ? 'Moderate' : pct < 65 ? 'High' : 'Severe';
-  const cls = pct < 15 ? 'sev-low' : pct < 40 ? 'sev-mod' : pct < 65 ? 'sev-high' : 'sev-severe';
+  const sev    = pct < 15 ? 'Low' : pct < 40 ? 'Moderate' : pct < 65 ? 'High' : 'Severe';
+  const cls    = pct < 15 ? 'sev-low' : pct < 40 ? 'sev-mod' : pct < 65 ? 'sev-high' : 'sev-severe';
   const barClr = pct < 15 ? '#4ade80' : pct < 40 ? '#facc15' : pct < 65 ? '#fb923c' : '#f87171';
 
   document.getElementById('result-pct').textContent      = pct + '%';
@@ -635,19 +790,19 @@ function calculate() {
   document.getElementById('severity-label').className    = 'result-severity ' + cls;
   document.getElementById('m-pct').textContent           = pct + '%';
   document.getElementById('m-count').textContent         = state.modified.length;
-  document.getElementById('b-landform').textContent      = Math.round(landformArea).toLocaleString() + ' px²';
-  document.getElementById('b-modified').textContent      = Math.round(totalModified).toLocaleString() + ' px²';
+  document.getElementById('b-landform').textContent      = Math.round(landformArea).toLocaleString() + ' px\u00b2';
+  document.getElementById('b-modified').textContent      = Math.round(totalModified).toLocaleString() + ' px\u00b2';
   document.getElementById('b-ratio').textContent         = pct + '%';
-  document.getElementById('progress-fill').style.width   = pct + '%';
+  document.getElementById('progress-fill').style.width      = pct + '%';
   document.getElementById('progress-fill').style.background = barClr;
 
   resultsPanel.classList.add('visible');
   setStep(4);
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  PDF Export
-// ════════════════════════════════════════════════════════
+// ================================================================
 function exportPDF() {
   if (!state.result) return;
   const { jsPDF } = window.jspdf;
@@ -700,8 +855,8 @@ function exportPDF() {
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(51, 65, 85);
   doc.text('Modified Area:  ' + r.pct + '% of landform  (' + sev + ' Impact)', margin + 4, y + 18);
-  doc.text('Landform area:  ' + Math.round(r.landformArea).toLocaleString() + ' px²', margin + 4, y + 26);
-  doc.text('Modified area:  ' + Math.round(r.totalModified).toLocaleString() + ' px²', margin + 4, y + 34);
+  doc.text('Landform area:  ' + Math.round(r.landformArea).toLocaleString() + ' px\u00b2', margin + 4, y + 26);
+  doc.text('Modified area:  ' + Math.round(r.totalModified).toLocaleString() + ' px\u00b2', margin + 4, y + 34);
   y += 48;
 
   doc.setFontSize(9);
@@ -712,22 +867,22 @@ function exportPDF() {
   doc.rect(0, pageH - 12, pageW, 12, 'F');
   doc.setFontSize(8);
   doc.setTextColor(148, 163, 184);
-  doc.text('VIA App — Visual Impact Assessment', margin, pageH - 4);
-  doc.text('Confidential — Not for distribution', pageW - margin, pageH - 4, { align: 'right' });
+  doc.text('VIA App \u2014 Visual Impact Assessment', margin, pageH - 4);
+  doc.text('Confidential \u2014 Not for distribution', pageW - margin, pageH - 4, { align: 'right' });
 
   doc.save('VIA_Report_' + new Date().toISOString().slice(0, 10) + '.pdf');
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Reset helpers
-// ════════════════════════════════════════════════════════
+// ================================================================
 function resetState() {
-  state.mode     = 'landform';
-  state.landform = [];
-  state.modified = [];
-  state.current  = [];
-  state.isDrawing = false;
-  state.result   = null;
+  state.mode      = 'landform';
+  state.landform  = [];
+  state.modified  = [];
+  state.current   = [];
+  state.mousePos  = null;
+  state.result    = null;
   pillLandform.className = 'mode-pill landform';
   pillModified.className = 'mode-pill inactive';
   updateButtons();
@@ -743,14 +898,14 @@ function fullReset() {
   setStep(1);
 }
 
-// ════════════════════════════════════════════════════════
+// ================================================================
 //  Step indicator
-// ════════════════════════════════════════════════════════
+// ================================================================
 function setStep(n) {
   for (let i = 1; i <= 4; i++) {
     const num   = document.getElementById('s'  + i);
     const label = document.getElementById('sl' + i);
-    if (i < n)  { num.className = 'step-num done';   label.className = 'step-label'; num.textContent = '✓'; }
+    if (i < n)  { num.className = 'step-num done';   label.className = 'step-label'; num.textContent = '\u2713'; }
     if (i === n){ num.className = 'step-num active'; label.className = 'step-label active'; num.textContent = i; }
     if (i > n)  { num.className = 'step-num';        label.className = 'step-label'; num.textContent = i; }
   }
