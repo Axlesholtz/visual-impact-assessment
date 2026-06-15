@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIA — Visual Impact Assessment</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: rgba(15,23,42,0.95);
+      border-bottom: 1px solid #1e293b;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { font-size: 15px; font-weight: 700; color: #facc15; letter-spacing: .5px; }
+    .steps { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .step { display: flex; align-items: center; gap: 4px; }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      background: #334155; color: #94a3b8;
+      transition: all .2s;
+    }
+    .step-num.active { background: #facc15; color: #0f172a; }
+    .step-num.done   { background: #16a34a; color: #fff; }
+    .step-label { font-size: 11px; color: #64748b; }
+    .step-label.active { color: #facc15; font-weight: 600; }
+    .step-arrow { color: #1e293b; font-size: 12px; }
+
+    /* ── Layout ── */
+    main {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      align-items: flex-start;
+    }
+
+    /* ── Upload screen ── */
+    #upload-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 60vh;
+      gap: 20px;
+    }
+    .upload-title { font-size: 26px; font-weight: 700; text-align: center; }
+    .upload-sub { color: #64748b; font-size: 14px; text-align: center; max-width: 420px; line-height: 1.6; }
+    .drop-zone {
+      width: 100%;
+      max-width: 480px;
+      height: 220px;
+      border: 2px dashed #334155;
+      border-radius: 16px;
+      background: #1e293b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all .2s;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #facc15;
+      background: rgba(250,204,21,.07);
+    }
+    .drop-zone input[type=file] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer;
+    }
+    .drop-icon { font-size: 40px; opacity: .5; }
+    .drop-text { font-size: 14px; color: #cbd5e1; font-weight: 500; }
+    .drop-sub  { font-size: 12px; color: #475569; }
+
+    /* ── Canvas area ── */
+    #canvas-screen { display: none; flex: 1; flex-direction: column; gap: 12px; min-width: 0; }
+    #canvas-screen.visible { display: flex; }
+
+    .toolbar {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .instruction {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .instruction strong { color: #facc15; }
+    .mode-pills { display: flex; align-items: center; gap: 6px; }
+    .mode-pill {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .mode-pill.landform { background: rgba(250,204,21,.15); color: #facc15; border: 1px solid rgba(250,204,21,.4); }
+    .mode-pill.modified { background: rgba(220,38,38,.15); color: #f87171; border: 1px solid rgba(220,38,38,.4); }
+    .mode-pill.inactive { background: #1e293b; color: #475569; border: 1px solid #334155; }
+
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-ghost { background: #334155; color: #cbd5e1; }
+    .btn-ghost:hover:not(:disabled) { background: #475569; }
+    .btn-yellow { background: #facc15; color: #0f172a; }
+    .btn-yellow:hover:not(:disabled) { background: #fde047; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-red:hover:not(:disabled) { background: #ef4444; }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+      cursor: crosshair;
+    }
+    canvas { display: block; width: 100%; }
+    .canvas-legend { font-size: 11px; color: #475569; text-align: center; margin-top: 4px; }
+
+    /* ── Results panel ── */
+    #results-panel {
+      width: 340px;
+      flex-shrink: 0;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    #results-panel.visible { display: flex; }
+
+    .result-header { display: flex; align-items: flex-start; justify-content: space-between; }
+    .result-title { font-size: 16px; font-weight: 700; color: #f1f5f9; }
+    .result-severity { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .result-pct { font-size: 44px; font-weight: 900; line-height: 1; }
+    .sev-low    { color: #4ade80; }
+    .sev-mod    { color: #facc15; }
+    .sev-high   { color: #fb923c; }
+    .sev-severe { color: #f87171; }
+
+    .progress-bar-bg {
+      background: #334155;
+      border-radius: 8px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 10px;
+      border-radius: 8px;
+      transition: width .7s ease;
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric-card {
+      background: rgba(51,65,85,.5);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .metric-label { font-size: 11px; color: #64748b; margin-bottom: 4px; }
+    .metric-value { font-size: 24px; font-weight: 700; color: #f1f5f9; }
+    .metric-sub { font-size: 11px; color: #475569; margin-top: 2px; }
+
+    .breakdown {
+      background: rgba(15,23,42,.4);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .breakdown-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 2px; }
+    .breakdown-row { display: flex; justify-content: space-between; font-size: 13px; }
+    .breakdown-row.total { border-top: 1px solid #334155; padding-top: 6px; margin-top: 2px; font-weight: 700; color: #f1f5f9; }
+    .breakdown-row.modified-row { color: #f87171; }
+    .mono { font-family: monospace; font-size: 12px; }
+
+    .action-row { display: flex; gap: 8px; }
+    .action-row button { flex: 1; padding: 10px; font-size: 13px; border-radius: 10px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      main { flex-direction: column; }
+      #results-panel { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏔 VIA</h1>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num active" id="s1">1</div>
+      <span class="step-label active" id="sl1">Upload</span>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step">
+      <div class="step-num" id="s2">2</div>
+      <span class="step-label" id="sl2">Landform</span>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step">
+      <div class="step-num" id="s3">3</div>
+      <span class="step-label" id="sl3">Modified</span>
+    </div>
+    <span class="step-arrow">›</span>
+    <div class="step">
+      <div class="step-num" id="s4">4</div>
+      <span class="step-label" id="sl4">Results</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Upload Screen ── -->
+  <div id="upload-screen">
+    <div class="upload-title">Visual Impact Assessment</div>
+    <p class="upload-sub">Upload a landscape photograph. Trace the landform boundary, then mark modified areas to calculate the percentage of vegetation clearing.</p>
+    <label class="drop-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" />
+      <div class="drop-icon">🖼</div>
+      <div class="drop-text">Drag & drop a photo here</div>
+      <div class="drop-sub">or click to browse — JPG, PNG, WebP</div>
+    </label>
+  </div>
+
+  <!-- ── Canvas Screen ── -->
+  <div id="canvas-screen">
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="mode-pills">
+          <span class="mode-pill landform" id="pill-landform">① Landform</span>
+          <span class="mode-pill inactive" id="pill-modified">② Modified Areas</span>
+        </div>
+        <div class="instruction" id="instruction">Hold and drag to trace the <strong>landform boundary</strong> (yellow).</div>
+      </div>
+      <div class="toolbar-row">
+        <div class="btn-row">
+          <button class="btn-ghost" id="btn-start-over">↩ Start Over</button>
+          <button class="btn-ghost" id="btn-undo" disabled>Undo Last</button>
+          <button class="btn-ghost" id="btn-clear-mod" disabled>Clear Modified</button>
+          <button class="btn-yellow" id="btn-lock" disabled>Lock Boundary →</button>
+          <button class="btn-red" id="btn-calc" disabled>Calculate %</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas"></canvas>
+    </div>
+    <div class="canvas-legend">Yellow dashed = landform boundary &nbsp;·&nbsp; Red fill = modified / cleared areas</div>
+  </div>
+
+  <!-- ── Results Panel ── -->
+  <div id="results-panel">
+    <div class="result-header">
+      <div>
+        <div class="result-title">Assessment Results</div>
+        <div class="result-severity" id="severity-label">—</div>
+      </div>
+      <div class="result-pct" id="result-pct">—</div>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Modified Area</div>
+        <div class="metric-value" id="m-pct">—</div>
+        <div class="metric-sub">of landform</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Polygons Traced</div>
+        <div class="metric-value" id="m-count">—</div>
+        <div class="metric-sub">modified areas</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-title">Area Breakdown</div>
+      <div class="breakdown-row">
+        <span>Landform boundary</span>
+        <span class="mono" id="b-landform">—</span>
+      </div>
+      <div class="breakdown-row modified-row">
+        <span>Modified / cleared</span>
+        <span class="mono" id="b-modified">—</span>
+      </div>
+      <div class="breakdown-row total">
+        <span>Modification ratio</span>
+        <span id="b-ratio">—</span>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-yellow" id="btn-pdf">Export PDF Report</button>
+      <button class="btn-ghost" id="btn-new">New Assessment</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  State
+// ════════════════════════════════════════════════════════
+const state = {
+  mode: 'landform',        // 'landform' | 'modified'
+  isDrawing: false,
+  landform: [],            // Point[]
+  modified: [],            // Point[][]
+  current: [],             // actively-being-drawn polygon
+  imageEl: null,
+  fileName: '',
+  result: null,
+};
+
+// ════════════════════════════════════════════════════════
+//  DOM refs
+// ════════════════════════════════════════════════════════
+const canvas        = document.getElementById('canvas');
+const ctx           = canvas.getContext('2d');
+const uploadScreen  = document.getElementById('upload-screen');
+const canvasScreen  = document.getElementById('canvas-screen');
+const resultsPanel  = document.getElementById('results-panel');
+const dropZone      = document.getElementById('drop-zone');
+const fileInput     = document.getElementById('file-input');
+
+const btnLock       = document.getElementById('btn-lock');
+const btnCalc       = document.getElementById('btn-calc');
+const btnUndo       = document.getElementById('btn-undo');
+const btnClearMod   = document.getElementById('btn-clear-mod');
+const btnStartOver  = document.getElementById('btn-start-over');
+const btnPdf        = document.getElementById('btn-pdf');
+const btnNew        = document.getElementById('btn-new');
+
+const pillLandform  = document.getElementById('pill-landform');
+const pillModified  = document.getElementById('pill-modified');
+const instruction   = document.getElementById('instruction');
+
+// ════════════════════════════════════════════════════════
+//  Upload
+// ════════════════════════════════════════════════════════
+fileInput.addEventListener('change', e => loadFile(e.target.files[0]));
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) loadFile(f);
+});
+
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  state.fileName = file.name;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      state.imageEl = img;
+      const maxW = 1000, maxH = 650;
+      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+      canvas.width  = Math.round(img.width  * scale);
+      canvas.height = Math.round(img.height * scale);
+      resetState();
+      drawScene();
+      uploadScreen.style.display = 'none';
+      canvasScreen.classList.add('visible');
+      setStep(2);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ════════════════════════════════════════════════════════
+//  Drawing
+// ════════════════════════════════════════════════════════
+canvas.addEventListener('mousedown', e => {
+  e.preventDefault();
+  state.isDrawing = true;
+  const pt = getPoint(e);
+  state.current = [pt];
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (!state.isDrawing) return;
+  e.preventDefault();
+  state.current.push(getPoint(e));
+  drawScene();
+});
+
+canvas.addEventListener('mouseup', finishDraw);
+canvas.addEventListener('mouseleave', finishDraw);
+
+// Touch support
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  state.isDrawing = true;
+  state.current = [getPoint(e.touches[0])];
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (!state.isDrawing) return;
+  state.current.push(getPoint(e.touches[0]));
+  drawScene();
+}, { passive: false });
+
+canvas.addEventListener('touchend', finishDraw);
+
+function getPoint(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width  / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+  const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
+  return {
+    x: (clientX - rect.left) * scaleX,
+    y: (clientY - rect.top)  * scaleY,
+  };
+}
+
+function finishDraw() {
+  if (!state.isDrawing) return;
+  state.isDrawing = false;
+
+  const pts = state.current;
+  if (pts.length < 8) { state.current = []; drawScene(); return; }
+
+  if (state.mode === 'landform') {
+    state.landform = [...pts];
+    state.current = [];
+    updateButtons();
+    updateInstruction();
+  } else {
+    state.modified.push([...pts]);
+    state.current = [];
+    updateButtons();
+    updateInstruction();
+  }
+  drawScene();
+}
+
+// ════════════════════════════════════════════════════════
+//  Render
+// ════════════════════════════════════════════════════════
+function drawScene() {
+  if (!state.imageEl) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(state.imageEl, 0, 0, canvas.width, canvas.height);
+
+  // Completed modified polygons (red fill)
+  state.modified.forEach(poly => {
+    if (poly.length < 3) return;
+    ctx.beginPath();
+    poly.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(220,38,38,0.35)';
+    ctx.fill();
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([]);
+    ctx.stroke();
+  });
+
+  // Active stroke
+  if (state.current.length > 1) {
+    ctx.beginPath();
+    state.current.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    if (state.current.length > 2) {
+      ctx.closePath();
+      ctx.fillStyle = state.mode === 'landform'
+        ? 'rgba(250,204,21,0.12)' : 'rgba(220,38,38,0.18)';
+      ctx.fill();
+    }
+    ctx.strokeStyle = state.mode === 'landform' ? '#facc15' : '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Landform boundary on top
+  if (state.landform.length > 2) {
+    ctx.beginPath();
+    state.landform.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+    ctx.closePath();
+    ctx.strokeStyle = '#facc15';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  Buttons
+// ════════════════════════════════════════════════════════
+btnLock.addEventListener('click', () => {
+  if (state.landform.length < 8) return;
+  state.mode = 'modified';
+  pillLandform.className = 'mode-pill inactive';
+  pillModified.className = 'mode-pill modified';
+  updateButtons();
+  updateInstruction();
+  setStep(3);
+});
+
+btnCalc.addEventListener('click', calculate);
+
+btnUndo.addEventListener('click', () => {
+  state.modified.pop();
+  drawScene();
+  updateButtons();
+  updateInstruction();
+});
+
+btnClearMod.addEventListener('click', () => {
+  state.modified = [];
+  drawScene();
+  updateButtons();
+  updateInstruction();
+});
+
+btnStartOver.addEventListener('click', fullReset);
+btnNew.addEventListener('click', fullReset);
+
+btnPdf.addEventListener('click', exportPDF);
+
+function updateButtons() {
+  const hasLandform = state.landform.length >= 8;
+  const hasModified = state.modified.length > 0;
+  const inModifiedMode = state.mode === 'modified';
+
+  btnLock.disabled     = !hasLandform || inModifiedMode;
+  btnCalc.disabled     = !hasModified || !inModifiedMode;
+  btnUndo.disabled     = !hasModified;
+  btnClearMod.disabled = !hasModified;
+}
+
+function updateInstruction() {
+  const inMod = state.mode === 'modified';
+  const hasLandform = state.landform.length >= 8;
+  const count = state.modified.length;
+
+  if (!inMod) {
+    instruction.innerHTML = hasLandform
+      ? 'Landform traced ✓ Click <strong>Lock Boundary →</strong> to start marking modified areas.'
+      : 'Hold and drag to trace the <strong>landform boundary</strong> (yellow).';
+  } else {
+    instruction.innerHTML = count === 0
+      ? 'Hold and drag to trace <strong>modified / cleared areas</strong> (red). Draw as many as needed.'
+      : `<strong>${count} area${count > 1 ? 's' : ''}</strong> traced. Draw more or click <strong>Calculate %</strong>.`;
+  }
+}
+
+// ════════════════════════════════════════════════════════
+//  Shoelace area
+// ════════════════════════════════════════════════════════
+function polygonArea(pts) {
+  if (pts.length < 3) return 0;
+  let a = 0;
+  const n = pts.length;
+  for (let i = 0, j = n - 1; i < n; j = i++) {
+    a += (pts[j].x + pts[i].x) * (pts[j].y - pts[i].y);
+  }
+  return Math.abs(a / 2);
+}
+
+// ════════════════════════════════════════════════════════
+//  Calculate
+// ════════════════════════════════════════════════════════
+function calculate() {
+  const landformArea = polygonArea(state.landform);
+  if (landformArea === 0) return;
+
+  const rawMod = state.modified.reduce((s, p) => s + polygonArea(p), 0);
+  const totalModified = Math.min(rawMod, landformArea);
+  const pct = Math.round((totalModified / landformArea) * 100);
+
+  state.result = { landformArea, totalModified, pct, count: state.modified.length };
+
+  const sev = pct < 15 ? 'Low' : pct < 40 ? 'Moderate' : pct < 65 ? 'High' : 'Severe';
+  const cls = pct < 15 ? 'sev-low' : pct < 40 ? 'sev-mod' : pct < 65 ? 'sev-high' : 'sev-severe';
+  const barClr = pct < 15 ? '#4ade80' : pct < 40 ? '#facc15' : pct < 65 ? '#fb923c' : '#f87171';
+
+  document.getElementById('result-pct').textContent      = pct + '%';
+  document.getElementById('result-pct').className        = 'result-pct ' + cls;
+  document.getElementById('severity-label').textContent  = sev + ' Modification Impact';
+  document.getElementById('severity-label').className    = 'result-severity ' + cls;
+  document.getElementById('m-pct').textContent           = pct + '%';
+  document.getElementById('m-count').textContent         = state.modified.length;
+  document.getElementById('b-landform').textContent      = Math.round(landformArea).toLocaleString() + ' px²';
+  document.getElementById('b-modified').textContent      = Math.round(totalModified).toLocaleString() + ' px²';
+  document.getElementById('b-ratio').textContent         = pct + '%';
+  document.getElementById('progress-fill').style.width   = pct + '%';
+  document.getElementById('progress-fill').style.background = barClr;
+
+  resultsPanel.classList.add('visible');
+  setStep(4);
+}
+
+// ════════════════════════════════════════════════════════
+//  PDF Export
+// ════════════════════════════════════════════════════════
+function exportPDF() {
+  if (!state.result) return;
+  const { jsPDF } = window.jspdf;
+  const doc   = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 15;
+  const cW    = pageW - margin * 2;
+  const r     = state.result;
+
+  // Header
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, 0, pageW, 30, 'F');
+  doc.setTextColor(250, 204, 21);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Visual Impact Assessment Report', margin, 18);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(148, 163, 184);
+  doc.text('Generated: ' + new Date().toLocaleString(), pageW - margin, 18, { align: 'right' });
+  doc.text('Source: ' + (state.fileName || 'unknown'), pageW - margin, 24, { align: 'right' });
+
+  let y = 38;
+
+  // Annotated photo
+  doc.setTextColor(30, 41, 59);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Annotated Landform', margin, y);
+  y += 4;
+
+  const imgData = canvas.toDataURL('image/jpeg', 0.85);
+  const aspect  = canvas.height / canvas.width;
+  const imgH    = Math.min(cW * aspect, 110);
+  doc.addImage(imgData, 'JPEG', margin, y, cW, imgH);
+  y += imgH + 8;
+
+  // Summary box
+  doc.setFillColor(241, 245, 249);
+  doc.roundedRect(margin, y, cW, 42, 3, 3, 'F');
+
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 23, 42);
+  doc.text('Assessment Summary', margin + 4, y + 9);
+
+  const sev = r.pct < 15 ? 'Low' : r.pct < 40 ? 'Moderate' : r.pct < 65 ? 'High' : 'Severe';
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(51, 65, 85);
+  doc.text('Modified Area:  ' + r.pct + '% of landform  (' + sev + ' Impact)', margin + 4, y + 18);
+  doc.text('Landform area:  ' + Math.round(r.landformArea).toLocaleString() + ' px²', margin + 4, y + 26);
+  doc.text('Modified area:  ' + Math.round(r.totalModified).toLocaleString() + ' px²', margin + 4, y + 34);
+  y += 48;
+
+  doc.setFontSize(9);
+  doc.text('Polygons traced: ' + r.count + ' modified area' + (r.count !== 1 ? 's' : ''), margin, y);
+
+  // Footer
+  doc.setFillColor(15, 23, 42);
+  doc.rect(0, pageH - 12, pageW, 12, 'F');
+  doc.setFontSize(8);
+  doc.setTextColor(148, 163, 184);
+  doc.text('VIA App — Visual Impact Assessment', margin, pageH - 4);
+  doc.text('Confidential — Not for distribution', pageW - margin, pageH - 4, { align: 'right' });
+
+  doc.save('VIA_Report_' + new Date().toISOString().slice(0, 10) + '.pdf');
+}
+
+// ════════════════════════════════════════════════════════
+//  Reset helpers
+// ════════════════════════════════════════════════════════
+function resetState() {
+  state.mode     = 'landform';
+  state.landform = [];
+  state.modified = [];
+  state.current  = [];
+  state.isDrawing = false;
+  state.result   = null;
+  pillLandform.className = 'mode-pill landform';
+  pillModified.className = 'mode-pill inactive';
+  updateButtons();
+  updateInstruction();
+}
+
+function fullReset() {
+  resetState();
+  resultsPanel.classList.remove('visible');
+  canvasScreen.classList.remove('visible');
+  uploadScreen.style.display = '';
+  fileInput.value = '';
+  setStep(1);
+}
+
+// ════════════════════════════════════════════════════════
+//  Step indicator
+// ════════════════════════════════════════════════════════
+function setStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    const num   = document.getElementById('s'  + i);
+    const label = document.getElementById('sl' + i);
+    if (i < n)  { num.className = 'step-num done';   label.className = 'step-label'; num.textContent = '✓'; }
+    if (i === n){ num.className = 'step-num active'; label.className = 'step-label active'; num.textContent = i; }
+    if (i > n)  { num.className = 'step-num';        label.className = 'step-label'; num.textContent = i; }
+  }
+}
+</script>
+</body>
+</html>
